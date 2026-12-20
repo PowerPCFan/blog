@@ -1,0 +1,13 @@
+.excerpt-only {
+  display: none;
+}
+.md-post.md-post--excerpt .excerpt-only {
+  display: block;
+}
+
+.external-link-icon {
+  margin-inline-start: 0.2em;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.1em;
+}
