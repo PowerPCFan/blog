@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+
+# Location stripper script - requires exiftool
+# Setup:
+#   git config core.hooksPath .githooks
+
+set -u
+shopt -s nocasematch
+
+pattern='\.(jpe?g|heic|heif|tiff?|png|webp|avif|dng)$'
+strip_args=(-overwrite_original -all= -trailer:all= -tagsfromfile @ -Orientation -icc_profile)
+
+has_gps() {
+    [ -n "$(git show ":$1" | exiftool -s3 -GPSLatitude -GPSLongitude - 2>/dev/null)" ]
+}
+
+images=()
+while IFS= read -r -d '' f; do
+    if [[ "$f" =~ $pattern ]]; then
+        images+=("$f")
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+[ "${#images[@]}" -eq 0 ] && exit 0
+
+if ! command -v exiftool >/dev/null 2>&1; then
+    echo "pre-commit: exiftool not found, so staged images can't be checked for metadata." >&2
+    echo "Install it (brew install exiftool / apt install libimage-exiftool-perl) and retry." >&2
+    exit 1
+fi
+
+tmpdir=$(mktemp -d)
+trap 'rm -rf "$tmpdir"' EXIT
+
+needs_strip() {
+    local f=$1 ext="${1##*.}"
+    git show ":$f" > "$tmpdir/orig.$ext" || return 2
+    cp "$tmpdir/orig.$ext" "$tmpdir/test.$ext"
+    exiftool -q "${strip_args[@]}" "$tmpdir/test.$ext" >/dev/null 2>&1 || return 2
+    cmp -s "$tmpdir/orig.$ext" "$tmpdir/test.$ext" && return 1
+    return 0
+}
+
+stripped=()
+failed=()
+for f in "${images[@]}"; do
+    needs_strip "$f"
+    case $? in
+        1) continue ;;
+        2)
+            if has_gps "$f"; then
+                echo "pre-commit: could not strip $f and it contains GPS data." >&2
+                failed+=("$f")
+            else
+                echo "pre-commit: warning: could not verify or strip metadata on $f (no GPS found)." >&2
+            fi
+            continue
+            ;;
+    esac
+
+    if ! git diff --quiet -- "$f"; then
+        echo "pre-commit: $f has metadata AND unstaged changes; not auto-stripping." >&2
+        failed+=("$f")
+        continue
+    fi
+
+    if exiftool -q "${strip_args[@]}" "$f" && git add -- "$f" && ! has_gps "$f"; then
+        stripped+=("$f")
+    else
+        echo "pre-commit: could not strip metadata from $f." >&2
+        failed+=("$f")
+    fi
+done
+
+if [ "${#stripped[@]}" -gt 0 ]; then
+    echo "pre-commit: stripped metadata (in place) and re-staged:" >&2
+    for f in "${stripped[@]}"; do echo "    - $f" >&2; done
+fi
+
+if [ "${#failed[@]}" -gt 0 ]; then
+    echo "pre-commit: commit blocked; fix these images by hand:" >&2
+    for f in "${failed[@]}"; do echo "    - $f" >&2; done
+    echo "  exiftool -overwrite_original -all= -trailer:all= -tagsfromfile @ -Orientation -icc_profile \"<file>\" && git add \"<file>\"" >&2
+    exit 1
+fi
+
+exit 0
