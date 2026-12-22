@@ -33,6 +33,9 @@ Note: This is my first time recapping a Macintosh and my first time doing SMD so
 
 I had never done this before, but it's really simple to remove the old capacitors: grab a pair of needlenose pliers, and grip each capacitor (no need to be too gentle, since you're throwing them away anyways). Twist them back and forth (but don't pull up, so you don't lift any pads) until the metal pins break off.
 
+Here's what my board looks like with all of the old capacitors removed:
+![Board with caps removed](images/corrosion.jpeg)
+
 Then, you'll want to clean the board. People recommend using a dishwasher, but I didn't want to put a yucky old motherboard in the same dishwasher I use for food, so I opted for a more manual approach and used isopropyl alcohol on an old toothbrush.
 
 After that, make sure to dry the board out completely (especially if you used water or a dishwasher) before soldering or powering anything on.
@@ -40,6 +43,10 @@ After that, make sure to dry the board out completely (especially if you used wa
 Finally, desolder any remaining pins from the old capacitors from the solder pads so you can properly test the board later on and solder on the new caps without any jank.
 
 I'm still updating this post as I go (as of December 20 I'm waiting on my DigiKey order), but to clean mine, I brought the board outside and poured some 99% isopropyl alcohol on the damaged areas. Try not to use way too much alcohol like I did :). An old toothbrush ended up working nicely to scrub the board, which seems to have gotten most of the residue off. The only issues I've noticed so far are ~2-4 oxidized/corroded pads (green/brown colored) that might need additional cleaning or repairs later on.
+
+This is the result of my initial cleaning of the board:
+
+![Cleaned board](images/cleaned.jpg)
 
 ## Ordering caps
 
@@ -124,11 +131,7 @@ The last one is particularly interesting since the audio signal line it sits on 
 
 ### Before I ordered the capacitors: testing surrounding components
 
-Before I ordered, I wanted to make sure that all of the surrounding components weren't damaged by leaking electrolyte and/or corrosion. As you can see, this board is not looking so good (note: this image is from before I washed it)
-
-![Image](images/corrosion.jpeg)
-
-Therefore, I made a few test tables so I could verify the integrity of the logic board and the remaining components before proceeding with this repair.
+Before I ordered, I wanted to make sure that all of the surrounding components weren't damaged by leaking electrolyte and/or corrosion. I made a few test tables so I could verify the integrity of the logic board and the remaining components before proceeding with this repair.
 
 #### 1. Check continuity between points on power rails/capacitor pads
 
